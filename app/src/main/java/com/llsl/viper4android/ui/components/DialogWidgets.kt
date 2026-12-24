@@ -1,8 +1,11 @@
 package com.llsl.viper4android.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -25,6 +28,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,15 +38,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
-private val DialogCardCornerRadius = UiDimens.Standard
+private val DialogCardCornerRadius = UiDimens.CardCornerRadius
 private val DialogButtonSpacing = UiDimens.Medium
 private val DialogDividerPadding = UiDimens.Standard
 private val DialogEmptyVerticalPadding = UiDimens.IconLarge
 private val DialogIconActionPadding = UiDimens.Medium
 private val DialogIconActionSpacing = UiDimens.XSmall
 private val DialogIndicatorSize = UiDimens.Medium
-private val DialogLeadingIconSize = UiDimens.IconLarge
+private val DialogLeadingIconSize = UiDimens.IconMedium
 private val DialogListMaxHeight = UiDimens.DialogListMaxHeight
 private val DialogRowHorizontalPadding = UiDimens.Standard
 private val DialogListItemVerticalPadding = UiDimens.Medium
@@ -57,8 +62,8 @@ private val DialogSectionBottomPadding = UiDimens.Compact
 @Composable
 fun DialogSectionLabel(label: String) {
     Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
+        text = label.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
         modifier =
             Modifier.padding(
@@ -74,6 +79,7 @@ fun DialogCard(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DialogCardCornerRadius),
+        border = BorderStroke(UiDimens.Hairline, MaterialTheme.colorScheme.outlineVariant),
         colors =
             CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -161,7 +167,7 @@ fun DialogListItemRow(
 fun RowDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(start = DialogDividerPadding, end = DialogDividerPadding),
-        color = MaterialTheme.colorScheme.outlineVariant,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
     )
 }
 
@@ -197,7 +203,19 @@ fun ToggleRow(
             }
         }
         Spacer(modifier = Modifier.width(DialogRowValueSpacing))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors =
+                SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    checkedBorderColor = Color.Transparent,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    uncheckedBorderColor = MaterialTheme.colorScheme.outline,
+                ),
+        )
     }
 }
 
@@ -218,12 +236,23 @@ fun NavRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leadingIcon?.let {
-            Icon(
-                imageVector = it,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(DialogLeadingIconSize),
-            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .size(UiDimens.IconBadgeSize)
+                        .background(
+                            color = (statusColor ?: MaterialTheme.colorScheme.primary).copy(alpha = 0.14f),
+                            shape = RoundedCornerShape(11.dp),
+                        ),
+            ) {
+                Icon(
+                    imageVector = it,
+                    contentDescription = null,
+                    tint = statusColor ?: MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(DialogLeadingIconSize),
+                )
+            }
             Spacer(modifier = Modifier.width(DialogRowIconSpacing))
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -273,12 +302,23 @@ fun ActionRow(
                 .padding(horizontal = DialogRowHorizontalPadding, vertical = DialogRowVerticalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(DialogSmallIconSize),
-        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier =
+                Modifier
+                    .size(UiDimens.IconBadgeSize)
+                    .background(
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(11.dp),
+                    ),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(DialogSmallIconSize),
+            )
+        }
         Spacer(modifier = Modifier.width(DialogRowIconSpacing))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -323,7 +363,8 @@ fun InfoRow(
         Spacer(modifier = Modifier.width(DialogRowValueSpacing))
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(.4f),
             textAlign = TextAlign.End,
             maxLines = 2,

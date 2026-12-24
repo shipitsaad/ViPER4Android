@@ -3,6 +3,7 @@ package com.llsl.viper4android.ui.components
 import android.graphics.Color.argb
 import android.graphics.Paint
 import android.graphics.Typeface
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,13 +44,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.llsl.viper4android.R
 import com.llsl.viper4android.data.model.EqPreset
 import com.llsl.viper4android.effect.BuiltinPresets
+import com.llsl.viper4android.ui.theme.studio_eq_bg
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
@@ -67,8 +72,9 @@ fun EqCurveGraph(
 ) {
     val freqLabels = BuiltinPresets.eqGraphLabelsForCount(bandCount)
     val primary = MaterialTheme.colorScheme.primary
-    val surfaceDark = MaterialTheme.colorScheme.surfaceContainerHighest
+    val secondary = MaterialTheme.colorScheme.secondary
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant
     val density = LocalDensity.current
 
     val graphModifier =
@@ -83,10 +89,11 @@ fun EqCurveGraph(
     Surface(
         modifier =
             graphModifier
-                .clip(RoundedCornerShape(UiDimens.Large))
+                .clip(RoundedCornerShape(18.dp))
                 .clickable { onClick() },
-        color = surfaceDark,
-        shape = RoundedCornerShape(UiDimens.Large),
+        color = studio_eq_bg,
+        border = BorderStroke(UiDimens.Hairline, outlineVariant),
+        shape = RoundedCornerShape(18.dp),
     ) {
         Canvas(modifier = Modifier.fillMaxWidth()) {
             val paddingLeft = UiDimens.ChipHeight.toPx()
@@ -99,14 +106,21 @@ fun EqCurveGraph(
 
             val gridPaint =
                 Paint().apply {
-                    color = argb(25, 255, 255, 255)
+                    color = argb(26, 180, 195, 235)
                     strokeWidth = 1f
+                    style = Paint.Style.STROKE
+                }
+
+            val zeroLinePaint =
+                Paint().apply {
+                    color = argb(72, 139, 123, 255)
+                    strokeWidth = 1.5f
                     style = Paint.Style.STROKE
                 }
 
             val freqTextPaint =
                 Paint().apply {
-                    color = onSurfaceVariant.hashCode()
+                    color = onSurfaceVariant.toArgb()
                     textSize =
                         with(density) {
                             (if (bandCount > 15) UiDimens.GraphLabelSmall else UiDimens.GraphLabel).toPx()
@@ -118,7 +132,7 @@ fun EqCurveGraph(
 
             val dbLabelPaint =
                 Paint().apply {
-                    color = argb(120, 255, 255, 255)
+                    color = onSurfaceVariant.copy(alpha = 0.72f).toArgb()
                     textSize = with(density) { UiDimens.Medium.toPx() }
                     textAlign = Paint.Align.RIGHT
                     isAntiAlias = true
@@ -127,7 +141,7 @@ fun EqCurveGraph(
 
             val valuePaint =
                 Paint().apply {
-                    color = primary.hashCode()
+                    color = secondary.toArgb()
                     textSize = with(density) { UiDimens.Medium.toPx() }
                     textAlign = Paint.Align.CENTER
                     isAntiAlias = true
@@ -141,7 +155,7 @@ fun EqCurveGraph(
                     y,
                     size.width - paddingRight,
                     y,
-                    gridPaint,
+                    if (db == 0f) zeroLinePaint else gridPaint,
                 )
                 val label =
                     when {
@@ -188,16 +202,24 @@ fun EqCurveGraph(
                 path = fillPath,
                 brush =
                     Brush.verticalGradient(
-                        colors = listOf(primary.copy(alpha = 0.35f), Color.Transparent),
+                        colors = listOf(primary.copy(alpha = 0.36f), secondary.copy(alpha = 0.08f), Color.Transparent),
                         startY = paddingTop,
                         endY = paddingTop + graphHeight,
                     ),
             )
 
+            // Subtle ambient glow pass
             drawPath(
                 path = curvePath,
-                color = primary,
-                style = Stroke(width = UiDimens.Tiny.toPx()),
+                brush = Brush.horizontalGradient(listOf(primary.copy(alpha = 0.32f), secondary.copy(alpha = 0.32f))),
+                style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round),
+            )
+
+            // Crisp studio curve stroke
+            drawPath(
+                path = curvePath,
+                brush = Brush.horizontalGradient(listOf(primary, secondary)),
+                style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round),
             )
 
             val labelStep =
@@ -210,9 +232,15 @@ fun EqCurveGraph(
             val showValues = bandCount <= 15
 
             points.forEachIndexed { i, pt ->
+                val dotRadius = (if (bandCount > 15) UiDimens.Tiny else UiDimens.Mini).toPx()
                 drawCircle(
-                    color = primary,
-                    radius = (if (bandCount > 15) UiDimens.Tiny else UiDimens.Mini).toPx(),
+                    color = secondary.copy(alpha = 0.25f),
+                    radius = dotRadius * 2.2f,
+                    center = pt,
+                )
+                drawCircle(
+                    color = secondary,
+                    radius = dotRadius,
                     center = pt,
                 )
 
@@ -230,7 +258,7 @@ fun EqCurveGraph(
                     drawContext.canvas.nativeCanvas.drawText(
                         valText,
                         pt.x,
-                        pt.y - with(density) { UiDimens.Compact.toPx() },
+                        pt.y - with(density) { UiDimens.Medium.toPx() },
                         valuePaint,
                     )
                 }
@@ -310,6 +338,7 @@ fun EqEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         title = {
             Text(
                 text = stringResource(R.string.section_equalizer),
@@ -423,8 +452,8 @@ fun EqEditDialog(
                                 Spacer(modifier = Modifier.width(UiDimens.Large))
                                 Text(
                                     text = "${"%.1f".format(localBands[index])}dB",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     modifier = Modifier.width(UiDimens.ValueColumnWidth).clickable { showBandEdit = true },
                                     maxLines = 1,
                                 )

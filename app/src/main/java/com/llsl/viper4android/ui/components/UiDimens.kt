@@ -22,14 +22,17 @@ object UiDimens {
     val IconLarge = 24.dp
     val ChipHeight = 28.dp
     val AppIcon = 32.dp
+    val IconBadgeSize = 38.dp
     val SwitchSlotHeight = 48.dp
     val ListRowHeight = 52.dp
     val ValueColumnWidth = 56.dp
-    val FabListPadding = 88.dp
+    val FabListPadding = 96.dp
+    val CardCornerRadius = 20.dp
+    val HeroCornerRadius = 24.dp
     val DialogCornerRadius = 28.dp
-    val DialogListMaxHeight = 300.dp
-    val EqGraphHeight = 180.dp
-    val EqEditGraphHeight = 160.dp
+    val DialogListMaxHeight = 320.dp
+    val EqGraphHeight = 196.dp
+    val EqEditGraphHeight = 168.dp
     val EqBandListMaxHeight = 260.dp
     val ReleaseNotesHeight = 240.dp
 }
