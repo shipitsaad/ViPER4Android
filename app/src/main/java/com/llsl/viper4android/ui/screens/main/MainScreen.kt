@@ -4,15 +4,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,33 +13,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.PowerSettingsNew
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SpeakerGroup
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SpeakerGroup
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,17 +40,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -81,16 +60,27 @@ import com.llsl.viper4android.ui.screens.settings.AppFilterDialog
 import com.llsl.viper4android.ui.screens.settings.SettingsDialog
 import com.llsl.viper4android.ui.screens.settings.UpdateDialog
 import com.llsl.viper4android.ui.screens.status.DriverStatusDialog
-import com.llsl.viper4android.ui.theme.master_on_container_dark
-import com.llsl.viper4android.ui.theme.master_on_onContainer_dark
-import com.llsl.viper4android.ui.theme.status_active_green
-import com.llsl.viper4android.ui.theme.status_standby_red
-import com.llsl.viper4android.ui.theme.studio_hero_off_bottom
-import com.llsl.viper4android.ui.theme.studio_hero_off_top
-import com.llsl.viper4android.ui.theme.studio_hero_on_bottom
-import com.llsl.viper4android.ui.theme.studio_hero_on_top
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+
+private val GroupTopShape =
+    RoundedCornerShape(
+        topStart = UiDimens.GroupOuterCorner,
+        topEnd = UiDimens.GroupOuterCorner,
+        bottomStart = UiDimens.GroupInnerCorner,
+        bottomEnd = UiDimens.GroupInnerCorner,
+    )
+
+private val GroupMiddleShape =
+    RoundedCornerShape(UiDimens.GroupInnerCorner)
+
+private val GroupBottomShape =
+    RoundedCornerShape(
+        topStart = UiDimens.GroupInnerCorner,
+        topEnd = UiDimens.GroupInnerCorner,
+        bottomStart = UiDimens.GroupOuterCorner,
+        bottomEnd = UiDimens.GroupOuterCorner,
+    )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -315,44 +305,11 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier =
-                                Modifier
-                                    .size(34.dp)
-                                    .background(
-                                        brush =
-                                            Brush.linearGradient(
-                                                listOf(
-                                                    MaterialTheme.colorScheme.primary,
-                                                    MaterialTheme.colorScheme.secondary,
-                                                ),
-                                            ),
-                                        shape = RoundedCornerShape(10.dp),
-                                    ),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.GraphicEq,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
-                            Text(
-                                text = if (appVersionName.isNotEmpty()) "DSP Studio · v$appVersionName" else "DSP Studio",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Medium,
+                    )
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
@@ -369,341 +326,104 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                             )
                         }
                     }
+                    IconButton(onClick = { showDeviceDialog = true }) {
+                        Icon(
+                            Icons.Outlined.SpeakerGroup,
+                            contentDescription = stringResource(R.string.menu_devices),
+                        )
+                    }
+                    IconButton(onClick = { showDriverStatusDialog = true }) {
+                        Icon(
+                            Icons.Outlined.Info,
+                            contentDescription = stringResource(R.string.menu_driver_status),
+                        )
+                    }
+                    IconButton(onClick = { showPresetDialog = true }) {
+                        Icon(
+                            Icons.Outlined.LibraryMusic,
+                            contentDescription = stringResource(R.string.menu_presets),
+                        )
+                    }
                     IconButton(onClick = { showSettingsDialog = true }) {
                         Icon(
-                            Icons.Default.Settings,
+                            Icons.Outlined.Settings,
                             contentDescription = stringResource(R.string.menu_settings),
                         )
                     }
                 },
             )
         },
-        floatingActionButton = {
-            val masterOn = state.masterEnable
-            val containerColor by animateColorAsState(
-                targetValue = if (masterOn) master_on_container_dark else MaterialTheme.colorScheme.errorContainer,
-                label = "fabContainer",
-            )
-            val contentColor by animateColorAsState(
-                targetValue = if (masterOn) master_on_onContainer_dark else MaterialTheme.colorScheme.onErrorContainer,
-                label = "fabContent",
-            )
-            FloatingActionButton(
-                onClick = { viewModel.setMasterEnabled(!masterOn) },
-                shape = CircleShape,
-                containerColor = containerColor,
-                contentColor = contentColor,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PowerSettingsNew,
-                    contentDescription = stringResource(R.string.master_enable),
-                )
-            }
-        },
-        floatingActionButtonPosition = FabPosition.End,
     ) { paddingValues ->
         EffectList(
             state = state,
             viewModel = viewModel,
-            driverStatus = driverStatus,
-            presetCount = presets.size,
-            deviceCount = deviceSettings.size,
             onOpenDevices = { showDeviceDialog = true },
-            onOpenPresets = { showPresetDialog = true },
-            onOpenDriverStatus = { showDriverStatusDialog = true },
             modifier = Modifier.padding(paddingValues),
         )
     }
 }
 
-private fun countActiveEffects(state: EffectState): Int {
-    var count = 0
-    if (state.playbackGainControl.enable) count++
-    if (state.lufs.enable) count++
-    if (state.fetCompressor.enable) count++
-    if (state.multibandCompressor.enable) count++
-    if (state.ddc.enable) count++
-    if (state.spectrumExtension.enable) count++
-    if (state.eq.enable) count++
-    if (state.dynamicEq.enable) count++
-    if (state.convolver.enable) count++
-    if (state.fieldSurround.enable) count++
-    if (state.diffSurround.enable) count++
-    if (state.stereoImager.enable) count++
-    if (state.headphoneSurround.enable) count++
-    if (state.reverb.enable) count++
-    if (state.dynamicSystem.enable) count++
-    if (state.tubeSimulator.enable) count++
-    if (state.psychoacousticBass.enable) count++
-    if (state.bass.enable) count++
-    if (state.bassMono.enable) count++
-    if (state.clarity.enable) count++
-    if (state.cure.enable) count++
-    if (state.analogX.enable) count++
-    if (state.speakerCorrection.enable) count++
-    return count
-}
-
 @Composable
-private fun HeroStatusCard(
-    state: EffectState,
-    driverStatus: DriverStatus,
-    presetCount: Int,
-    deviceCount: Int,
-    onToggleMaster: () -> Unit,
-    onOpenDevices: () -> Unit,
-    onOpenPresets: () -> Unit,
-    onOpenDriverStatus: () -> Unit,
+private fun MasterToggleCard(
+    enabled: Boolean,
+    deviceName: String,
+    onToggle: (Boolean) -> Unit,
+    onDeviceClick: () -> Unit,
 ) {
-    val masterOn = state.masterEnable
-    val activeCount = remember(state) { countActiveEffects(state) }
-    val statusColor by animateColorAsState(
-        targetValue = if (masterOn) status_active_green else status_standby_red,
-        label = "heroStatusColor",
-    )
-    val borderColor by animateColorAsState(
-        targetValue =
-            if (masterOn) {
-                status_active_green.copy(alpha = 0.42f)
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            },
-        label = "heroBorderColor",
-    )
-    val heroGradient =
-        if (masterOn) {
-            Brush.verticalGradient(listOf(studio_hero_on_top, studio_hero_on_bottom))
-        } else {
-            Brush.verticalGradient(listOf(studio_hero_off_top, studio_hero_off_bottom))
-        }
-
     Surface(
+        shape = RoundedCornerShape(24.dp),
+        color =
+            if (enabled) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = UiDimens.Standard, vertical = UiDimens.Medium),
-        shape = RoundedCornerShape(UiDimens.HeroCornerRadius),
-        color = Color.Transparent,
-        border = BorderStroke(UiDimens.Hairline, borderColor),
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .background(heroGradient)
-                    .padding(UiDimens.Standard),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable(onClick = onOpenDevices)
-                            .padding(vertical = 2.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Canvas(modifier = Modifier.size(14.dp)) {
-                                drawCircle(color = statusColor.copy(alpha = 0.25f))
-                            }
-                            Canvas(modifier = Modifier.size(7.dp)) {
-                                drawCircle(color = statusColor)
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = if (masterOn) "ENGINE ACTIVE" else "ENGINE STANDBY",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = statusColor,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Headphones,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = state.activeDeviceName.ifEmpty { "Default Output" },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatusChip(
-                            text = "$activeCount / 23 active",
-                            accent = if (activeCount > 0 && masterOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (driverStatus.samplingRate > 0) {
-                            StatusChip(
-                                text = "${driverStatus.samplingRate / 1000} kHz",
-                                accent = MaterialTheme.colorScheme.secondary,
-                            )
-                        } else if (driverStatus.installed) {
-                            StatusChip(
-                                text = if (driverStatus.streaming) "Streaming" else "AIDL Ready",
-                                accent = if (driverStatus.streaming) status_active_green else MaterialTheme.colorScheme.secondary,
-                            )
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                val powerBg by animateColorAsState(
-                    targetValue = if (masterOn) status_active_green.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    label = "powerButtonBg",
-                )
-                Surface(
-                    onClick = onToggleMaster,
-                    shape = CircleShape,
-                    color = powerBg,
-                    border = BorderStroke(1.5.dp, statusColor.copy(alpha = if (masterOn) 0.9f else 0.45f)),
-                    modifier = Modifier.size(62.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.PowerSettingsNew,
-                            contentDescription = stringResource(R.string.master_enable),
-                            tint = statusColor,
-                            modifier = Modifier.size(28.dp),
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                QuickActionPill(
-                    icon = Icons.Filled.SpeakerGroup,
-                    label = stringResource(R.string.menu_devices),
-                    badge = if (deviceCount > 0) deviceCount.toString() else null,
-                    onClick = onOpenDevices,
-                    modifier = Modifier.weight(1f),
-                )
-                QuickActionPill(
-                    icon = Icons.Default.LibraryMusic,
-                    label = stringResource(R.string.menu_presets),
-                    badge = if (presetCount > 0) presetCount.toString() else null,
-                    onClick = onOpenPresets,
-                    modifier = Modifier.weight(1f),
-                )
-                QuickActionPill(
-                    icon = Icons.Default.Info,
-                    label = "Driver",
-                    badge = if (driverStatus.installed) "OK" else null,
-                    badgeColor = if (driverStatus.installed) status_active_green else null,
-                    onClick = onOpenDriverStatus,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatusChip(
-    text: String,
-    accent: Color,
-) {
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = accent.copy(alpha = 0.14f),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = accent,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
-private fun QuickActionPill(
-    icon: ImageVector,
-    label: String,
-    badge: String?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    badgeColor: Color? = null,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
-        border = BorderStroke(UiDimens.Hairline, MaterialTheme.colorScheme.outlineVariant),
+                .padding(horizontal = UiDimens.Standard),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 9.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { onToggle(!enabled) }
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(15.dp),
-            )
-            Spacer(modifier = Modifier.width(5.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (badge != null) {
-                Spacer(modifier = Modifier.width(4.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = badge,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = badgeColor ?: MaterialTheme.colorScheme.secondary,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                    text = if (enabled) "Enabled" else "Disabled",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color =
+                        if (enabled) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
                 )
+                if (deviceName.isNotEmpty()) {
+                    Text(
+                        text = deviceName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color =
+                            if (enabled) {
+                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clickable(onClick = onDeviceClick),
+                    )
+                }
             }
+            Switch(
+                checked = enabled,
+                onCheckedChange = onToggle,
+            )
         }
-    }
-}
-
-@Composable
-private fun SectionGroupHeader(title: String) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            letterSpacing = 1.1.sp,
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        HorizontalDivider(
-            modifier = Modifier.weight(1f),
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-        )
     }
 }
 
@@ -711,71 +431,157 @@ private fun SectionGroupHeader(title: String) {
 private fun EffectList(
     state: EffectState,
     viewModel: MainViewModel,
-    driverStatus: DriverStatus,
-    presetCount: Int,
-    deviceCount: Int,
     onOpenDevices: () -> Unit,
-    onOpenPresets: () -> Unit,
-    onOpenDriverStatus: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val targetAlpha = if (state.masterEnable) 1f else 0.56f
-    val alpha by animateFloatAsState(
-        targetValue = targetAlpha,
-        animationSpec = tween(durationMillis = 220),
-        label = "effectListAlpha",
-    )
-    val dimMod = Modifier.graphicsLayer { this.alpha = alpha }
+    CompositionLocalProvider(LocalMasterEnabled provides state.masterEnable) {
+        LazyColumn(
+            modifier = modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = 4.dp, bottom = UiDimens.FabListPadding),
+        ) {
+            item(key = "master_toggle") {
+                MasterToggleCard(
+                    enabled = state.masterEnable,
+                    deviceName = state.activeDeviceName,
+                    onToggle = viewModel::setMasterEnabled,
+                    onDeviceClick = onOpenDevices,
+                )
+            }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = UiDimens.FabListPadding),
-    ) {
-        item {
-            HeroStatusCard(
-                state = state,
-                driverStatus = driverStatus,
-                presetCount = presetCount,
-                deviceCount = deviceCount,
-                onToggleMaster = { viewModel.setMasterEnabled(!state.masterEnable) },
-                onOpenDevices = onOpenDevices,
-                onOpenPresets = onOpenPresets,
-                onOpenDriverStatus = onOpenDriverStatus,
-            )
+            item { Spacer(modifier = Modifier.height(12.dp)) }
+
+            item(key = "master_limiter") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupTopShape) {
+                    MasterLimiterRows(state, viewModel)
+                }
+            }
+            item(key = "playback_gain") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    PlaybackGainSection(state, viewModel)
+                }
+            }
+            item(key = "lufs") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    LUFSTargetingSection(state, viewModel)
+                }
+            }
+            item(key = "multiband_comp") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    MultibandCompressorSection(state, viewModel)
+                }
+            }
+            item(key = "fet_comp") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupBottomShape) {
+                    FetCompressorSection(state, viewModel)
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(12.dp)) }
+
+            item(key = "ddc") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupTopShape) {
+                    DdcSection(state, viewModel)
+                }
+            }
+            item(key = "spectrum_ext") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    SpectrumExtensionSection(state, viewModel)
+                }
+            }
+            item(key = "eq") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    EqualizerSection(state, viewModel)
+                }
+            }
+            item(key = "dynamic_eq") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    DynamicEqSection(state, viewModel)
+                }
+            }
+            item(key = "convolver") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupBottomShape) {
+                    ConvolverSection(state, viewModel)
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(12.dp)) }
+
+            item(key = "field_surround") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupTopShape) {
+                    FieldSurroundSection(state, viewModel)
+                }
+            }
+            item(key = "diff_surround") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    DiffSurroundSection(state, viewModel)
+                }
+            }
+            item(key = "stereo_imager") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    StereoImagerSection(state, viewModel)
+                }
+            }
+            item(key = "headphone_surround") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    HeadphoneSurroundSection(state, viewModel)
+                }
+            }
+            item(key = "reverb") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupBottomShape) {
+                    ReverberationSection(state, viewModel)
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(12.dp)) }
+
+            item(key = "dynamic_system") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupTopShape) {
+                    DynamicSystemSection(state, viewModel)
+                }
+            }
+            item(key = "tube_sim") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    TubeSimulatorSection(state, viewModel)
+                }
+            }
+            item(key = "psycho_bass") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    PsychoacousticBassSection(state, viewModel)
+                }
+            }
+            item(key = "viper_bass") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    ViperBassSection(state, viewModel)
+                }
+            }
+            item(key = "viper_bass_mono") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    ViperBassMonoSection(state, viewModel)
+                }
+            }
+            item(key = "viper_clarity") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupBottomShape) {
+                    ViperClaritySection(state, viewModel)
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(12.dp)) }
+
+            item(key = "cure") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupTopShape) {
+                    AuditoryProtectionSection(state, viewModel)
+                }
+            }
+            item(key = "analogx") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupMiddleShape) {
+                    AnalogXSection(state, viewModel)
+                }
+            }
+            item(key = "speaker_opt") {
+                CompositionLocalProvider(LocalEffectCardShape provides GroupBottomShape) {
+                    SpeakerOptSection(state, viewModel)
+                }
+            }
         }
-
-        item { SectionGroupHeader("MASTER & DYNAMICS") }
-        item { Box(modifier = dimMod) { MasterLimiterRows(state, viewModel) } }
-        item { Box(modifier = dimMod) { PlaybackGainSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { LUFSTargetingSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { MultibandCompressorSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { FetCompressorSection(state, viewModel) } }
-
-        item { SectionGroupHeader("EQ & TONE") }
-        item { Box(modifier = dimMod) { DdcSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { SpectrumExtensionSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { EqualizerSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { DynamicEqSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { ConvolverSection(state, viewModel) } }
-
-        item { SectionGroupHeader("SPACE & SURROUND") }
-        item { Box(modifier = dimMod) { FieldSurroundSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { DiffSurroundSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { StereoImagerSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { HeadphoneSurroundSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { ReverberationSection(state, viewModel) } }
-
-        item { SectionGroupHeader("BASS & CLARITY") }
-        item { Box(modifier = dimMod) { DynamicSystemSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { TubeSimulatorSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { PsychoacousticBassSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { ViperBassSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { ViperBassMonoSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { ViperClaritySection(state, viewModel) } }
-
-        item { SectionGroupHeader("PROTECTION & OUTPUT") }
-        item { Box(modifier = dimMod) { AuditoryProtectionSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { AnalogXSection(state, viewModel) } }
-        item { Box(modifier = dimMod) { SpeakerOptSection(state, viewModel) } }
     }
 }

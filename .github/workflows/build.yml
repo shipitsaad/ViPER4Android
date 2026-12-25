@@ -34,15 +34,28 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;36.0.0" || true
 
+      - name: Prepare release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.V4A_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$PWD/release.jks"
+          else
+            keytool -genkeypair -v -keystore "$PWD/release.jks" -storepass viper4android \
+              -alias viper -keypass viper4android -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=ViPER4Android,O=Local,C=US"
+          fi
+          printf 'KEYSTORE_FILE=%s/release.jks\nKEYSTORE_PASSWORD=viper4android\nKEY_ALIAS=viper\nKEY_PASSWORD=viper4android\n' "$PWD" > local.properties
+
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+      - name: Build Minified Release APK
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
 
-      - name: Upload Debug APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ViPER4Android-Revamp-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: ViPER4Android-M3-release
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
